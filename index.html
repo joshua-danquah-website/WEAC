@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WAEC Past Questions & Resources</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Firebase SDKs (Compat build for non-module usage) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <!-- Local Firebase configuration and helpers (safe fallbacks if not configured) -->
+    <script src="firebase-config.js"></script>
+    <script src="firebase.js"></script>
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            --bg-color: #f4f4f9;
+            --text-color: #333;
+            --header-bg: #007BFF;
+            --header-text: white;
+            --card-bg: #e0f2f7;
+            --card-hover-bg: #cceeff;
+            --card-text: #004085;
+            --section-bg: white;
+            --border-color: #eee;
+            --heading-color: #0056b3;
+            --button-primary-bg: #28a745;
+            --button-primary-hover-bg: #218838;
+            --button-secondary-bg: #6c757d;
+            --button-secondary-hover-bg: #5a6268;
+            --chat-user-bg: #007BFF;
+            --chat-user-text: white;
+            --chat-ai-bg: #e2e6ea;
+            --chat-ai-text: #333;
+            --quiz-question-bg: #f0f8ff;
+            --quiz-results-bg: #f0f8ff;
+            --stat-card-bg: #f0f8ff;
+            --quiz-option-bg: #fefefe;
+            --quiz-option-hover-bg: #e6f7ff;
+            --quiz-option-border: #e0e0e0;
+            --quiz-option-hover-border: #007BFF;
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --bg-color: #1a1a2e;
+            --text-color: #e0e0e0;
+            --header-bg: #16213e;
+            --header-text: #f0f0f0;
+            --card-bg: #2a3a5e;
+            --card-hover-bg: #3e4c70;
+            --card-text: #d0d0d0;
+            --section-bg: #22223b;
+            --border-color: #3a3a5e;
+            --heading-color: #8c8cd9;
+            --button-primary-bg: #4CAF50; /* Slightly brighter green for dark mode */
+            --button-primary-hover-bg: #45a049;
+            --button-secondary-bg: #5c626a;
+            --button-secondary-hover-bg: #4a5056;
+            --chat-user-bg: #5a74e5;
+            --chat-user-text: white;
+            --chat-ai-bg: #3e4a6a;
+            --chat-ai-text: #e0e0e0;
+            --quiz-question-bg: #2a3a5e;
+            --quiz-results-bg: #2a3a5e;
+            --stat-card-bg: #2a3a5e;
+            --quiz-option-bg: #3a4a6e;
+            --quiz-option-hover-bg: #4a5a7e;
+            --quiz-option-border: #4a4a6e;
+            --quiz-option-hover-border: #5a74e5;
+        }
+
+        /* General Body Styles */
+        body {
+            font-family: 'Inter', sans-serif; /* Using Inter font */
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease; /* Smooth theme transition */
+            font-size: 16px; /* Base font size, will be adjusted by JS */
+        }
+
+        /* Utility classes for hiding/showing sections */
+        .hidden {
+            display: none !important;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+
+        /* Accessibility Controls */
+        .accessibility-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap; /* Allow wrapping on small screens */
+        }
+
+        .accessibility-controls button {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--header-text);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .accessibility-controls button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+
+        /* Responsive layout improvements */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .two-col { grid-template-columns: 1fr; }
+        }
+
+        .dark-mode-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--header-text);
+            font-size: 0.9rem;
+        }
+
+        /* The switch - the box around the slider */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+        }
+
+        /* Hide default HTML checkbox */
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        /* The slider */
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 22px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px #2196F3;
+        }
+
+        input:checked + .slider:before {
+            -webkit-transform: translateX(18px);
+            -ms-transform: translateX(18px);
+            transform: translateX(18px);
+        }
+
+
+        /* Navigation Styles */
+        nav {
+            margin-top: 1rem;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .nav-list li a {
+            color: var(--header-text);
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .nav-list li a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Hamburger Menu Icon */
+        .hamburger-menu {
+            display: none; /* Hidden by default on desktop */
+            cursor: pointer;
+            font-size: 2rem;
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1001; /* Ensure it's above other content */
+        }
+
+        .bar {
+            width: 30px;
+            height: 3px;
+            background-color: var(--header-text);
+            margin: 6px 0;
+            transition: 0.4s;
+            border-radius: 2px;
+        }
+
+        /* Main Content Area */
+        main {
+            max-width: 1200px;
+            margin: 2rem auto; /* Center content with spacing */
+            padding: 1rem;
+        }
+
+        section {
+            background-color: var(--section-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        section h2 {
+            text-align: center;
+            color: var(--heading-color);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Subject List Section */
+        .subject-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* Responsive grid for cards */
+            gap: 1.5rem; /* Space between cards */
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px; /* Nicely rounded corners */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+            display: flex; /* For centering content vertically if needed */
+            align-items: center;
+            justify-content: center;
+            min-height: 100px; /* Ensures cards have a consistent height */
+        }
+
+        .card:hover {
+            transform: translateY(-8px); /* Lift effect on hover */
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2); /* Enhanced shadow on hover */
+            background-color: var(--card-hover-bg);
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--card-text);
+        }
+
+        /* Questions Section */
+        .question {
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+        }
+
+        .question:last-child {
+            border-bottom: none;
+        }
+
+        .question h3 {
+            color: var(--heading-color);
+            cursor: pointer;
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .question h3::after {
+            content: '+';
+            font-size: 1.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .question h3.expanded::after {
+            content: '−';
+            transform: rotate(180deg);
+        }
+
+        .answer {
+            display: none;
+            padding: 1rem;
+            background-color: var(--bg-color); /* Use a lighter version of main background */
+            border-left: 4px solid var(--header-bg);
+            margin-top: 0.8rem;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            color: var(--text-color);
+        }
+
+        .answer.active {
+            display: block;
+        }
+
+        .answer p {
+            margin-bottom: 0.5rem;
+        }
+
+        .answer p:last-child {
+            margin-bottom: 0;
+        }
+
+        .back-button {
+            background-color: var(--button-secondary-bg);
+            color: white;
+            padding: 0.7rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+            background-color: var(--button-secondary-hover-bg);
+        }
+
+        /* Form Styles */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        form label {
+            font-weight: bold;
+            color: var(--heading-color);
+        }
+
+        form input[type="text"],
+        form input[type="email"],
+        form input[type="password"],
+        form input[type="number"],
+        form input[type="file"],
+        form select,
+        form textarea {
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--section-bg); /* Match section bg */
+            color: var(--text-color);
+        }
+
+        form input[type="submit"],
+        form button[type="submit"],
+        .form-button {
+            background-color: var(--button-primary-bg);
+            color: white;
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        form input[type="submit"]:hover,
+        form button[type="submit"]:hover,
+        .form-button:hover {
+            background-color: var(--button-primary-hover-bg);
+        }
+
+        /* File Upload/Download Section */
+        .uploaded-files-list {
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .uploaded-files-list h3 {
+            color: var(--heading-color);
+            margin-bottom: 1rem;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-item a {
+            color: var(--heading-color); /* Blue for links */
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .file-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* Chat Box Styles */
+        #chat-container {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            background-color: var(--section-bg);
+        }
+
+        #chat-messages {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background-color: var(--section-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chat-message {
+            margin-bottom: 0.8rem;
+            padding: 0.6rem 1rem;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .user-message {
+            background-color: var(--chat-user-bg);
+            color: var(--chat-user-text);
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            background-color: var(--chat-ai-bg);
+            color: var(--chat-ai-text);
+            align-self: flex-start;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        #chat-input-form {
+            display: flex;
+            padding: 1rem;
+            background-color: var(--section-bg);
+            border-top: 1px solid var(--border-color);
+        }
+
+        #chat-input {
+            flex-grow: 1;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-right: 0.5rem;
+            font-size: 1rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        #send-button {
+            background-color: var(--header-bg); /* Use primary blue for send button */
+            color: var(--header-text);
+            border: none;
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        #send-button:hover {
+            background-color: var(--heading-color);
+        }
+
+        /* Message Box for alerts (instead of alert()) */
+        .message-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--section-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            text-align: center;
+            max-width: 400px;
+            color: var(--text-color);
+        }
+
+        .message-box-content {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+        }
+
+        .message-box button {
+            background-color: var(--header-bg);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .message-box button:hover {
+            background-color: var(--heading-color);
+        }
+
+        /* Search and Filter Styles */
+        .search-filter-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-filter-controls input,
+        .search-filter-controls select {
+            flex: 1;
+            min-width: 180px;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--section-bg);
+            color: var(--text-color);
+        }
+
+        /* Quiz Section Styles */
+        .quiz-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-controls button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .quiz-controls .start-quiz-button {
+            background-color: var(--header-bg);
+            color: white;
+        }
+        .quiz-controls .start-quiz-button:hover {
+            background-color: var(--heading-color);
+        }
+
+        .quiz-section #timer {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #d9534f; /* Red for timer, kept constant for visibility */
+            margin-bottom: 1rem;
+        }
+
+        .quiz-question-display {
+            background-color: var(--quiz-question-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .quiz-question-display h3 {
+            color: var(--heading-color);
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .quiz-option label {
+            display: flex;
+            align-items: center;
+            background-color: var(--quiz-option-bg);
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--quiz-option-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            color: var(--text-color);
+        }
+
+        .quiz-option label:hover {
+            background-color: var(--quiz-option-hover-bg);
+            border-color: var(--quiz-option-hover-border);
+        }
+
+        .quiz-option input[type="radio"] {
+            margin-right: 0.8rem;
+            transform: scale(1.2);
+            /* Basic styling for radio button */
+            accent-color: var(--header-bg); /* Applies accent color to radio button */
+        }
+
+        .quiz-submit-button {
+            background-color: var(--button-primary-bg);
+            color: white;
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+            display: block;
+            width: fit-content;
+            margin: 1.5rem auto 0 auto;
+        }
+        .quiz-submit-button:hover {
+            background-color: var(--button-primary-hover-bg);
+        }
+
+        #quiz-results {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background-color: var(--quiz-results-bg);
+            border-radius: 10px;
+            text-align: center;
+            color: var(--text-color);
+        }
+
+        #quiz-results h3 {
+            color: var(--heading-color);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        #quiz-results p {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Performance Dashboard Styles */
+        .performance-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--stat-card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            max-width: 300px;
+            color: var(--text-color);
+        }
+
+        .stat-card h3 {
+            color: var(--heading-color);
+            margin-top: 0;
+            font-size: 1.2rem;
+        }
+
+        .stat-card p {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--header-bg); /* Use primary blue for stats number */
+            margin: 0.5rem 0;
+        }
+
+        .performance-history h3 {
+            color: var(--heading-color);
+            margin-bottom: 1rem;
+        }
+
+        .performance-history ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .performance-history li {
+            background-color: var(--card-bg); /* Use card background for list items */
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            color: var(--text-color);
+        }
+
+        /* Footer Styles */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: #333; /* Dark footer background, consistent across themes */
+            color: white; /* White text, consistent across themes */
+            margin-top: 3rem;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .nav-list {
+                flex-direction: column;
+                gap: 0.5rem;
+                background-color: var(--header-bg);
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                padding: 1rem 0;
+                border-bottom-left-radius: 15px;
+                border-bottom-right-radius: 15px;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+                display: none;
+                z-index: 1000;
+            }
+
+            .nav-list.active {
+                display: flex;
+            }
+
+            .hamburger-menu {
+                display: block;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+                padding-right: 4rem;
+            }
+
+            .subject-cards {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            section {
+                padding: 1.5rem;
+            }
+
+            #chat-container {
+                height: 400px;
+            }
+
+            .search-filter-controls {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .accessibility-controls {
+                justify-content: space-between;
+                padding: 0 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .subject-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                min-height: 80px;
+            }
+
+            section {
+                padding: 1rem;
+            }
+
+            form {
+                max-width: 100%;
+            }
+
+            #chat-input-form {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            #chat-input {
+                margin-right: 0;
+            }
+
+            .performance-stats {
+                flex-direction: column;
+            }
+
+            .accessibility-controls {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>WAEC Prep Ghana 🇬🇭</h1>
+        <p>Your comprehensive resource for WAEC exam success!</p>
+        <div class="accessibility-controls">
+            <div class="dark-mode-toggle">
+                <span>Light Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="slider"></span>
+                </label>
+                <span>Dark Mode</span>
+            </div>
+            <button id="increaseFont">A+</button>
+            <button id="decreaseFont">A-</button>
+        </div>
+        <div class="hamburger-menu" id="hamburger-menu" role="button" aria-label="Toggle navigation menu" tabindex="0">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+        <nav>
+            <ul class="nav-list" id="nav-list">
+                <li><a href="#" data-section="subjects-page">Past Questions</a></li>
+                <li><a href="#" data-section="practice-quiz-page">Practice Quiz</a></li>
+                <li><a href="#" data-section="performance-page">Performance</a></li>
+                <li><a href="#" data-section="upload-download-page">Upload/Download</a></li>
+                <li><a href="#" data-section="signup-page">Sign Up</a></li>
+                <li><a href="#" data-section="contact-page">Contact Us</a></li>
+                <li><a href="#" data-section="chat-page">AI Assistant</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Past Questions Section -->
+        <section id="subjects-page">
+            <h2>Select a Subject to Practice</h2>
+
+            <!-- Search and Filter Controls -->
+            <div class="search-filter-controls">
+                <input type="text" id="question-search" placeholder="Search questions...">
+                <select id="filter-subject">
+                    <option value="">All Subjects</option>
+                    <!-- Options populated by JS -->
+                </select>
+            </div>
+
+            <div class="subject-cards">
+                <!-- Subject cards will be dynamically inserted here by JavaScript -->
+            </div>
+        </section>
+
+        <section id="questions-section" class="hidden">
+            <button id="back-to-subjects" class="back-button">← Back to Subjects</button>
+            <h2 id="subject-title"></h2>
+            <div id="questions-container">
+                <!-- Questions and answers will be loaded here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Practice Quiz Section -->
+        <section id="practice-quiz-page" class="hidden">
+            <h2>Timed Practice Quiz</h2>
+            <div class="quiz-controls">
+                <select id="quiz-subject-select">
+                    <option value="">Select Subject for Quiz</option>
+                    <!-- Options populated by JS -->
+                </select>
+                <button id="start-quiz-button" class="start-quiz-button">Start Quiz</button>
+            </div>
+
+            <div id="quiz-area" class="hidden">
+                <div id="timer">Time Left: 05:00</div>
+                <div id="current-quiz-question" class="quiz-question-display">
+                    <!-- Quiz question and options will be loaded here -->
+                </div>
+                <button id="submit-answer-button" class="quiz-submit-button">Submit Answer</button>
+            </div>
+
+            <div id="quiz-results" class="hidden">
+                <h3>Quiz Completed!</h3>
+                <p>You scored: <span id="final-score">0</span> out of <span id="total-questions">0</span></p>
+                <button id="retake-quiz-button" class="back-button">Retake Quiz</button>
+                <button id="view-performance-button" class="form-button">View Performance</button>
+            </div>
+        </section>
+
+        <!-- Performance Dashboard Section -->
+        <section id="performance-page" class="hidden">
+            <h2>Your Performance Dashboard</h2>
+            <p>Track your quiz performance over time to identify strengths and areas for improvement.</p>
+
+            <div class="performance-stats">
+                <div class="stat-card">
+                    <h3>Total Quizzes Taken</h3>
+                    <p id="total-quizzes-stat">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Score</h3>
+                    <p id="average-score-stat">0%</p>
+                </div>
+            </div>
+
+            <div class="performance-history">
+                <h3>Quiz History</h3>
+                <ul id="quiz-history-list">
+                    <li>No quizzes completed yet. Start a practice quiz!</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Upload & Download Section -->
+        <section id="upload-download-page" class="hidden">
+            <h2>Upload & Download Past Questions</h2>
+            <p>
+                Lecturers can upload past questions here. Students can download available resources.
+                <br><em>(Note: In a real application, file storage and user authentication would be handled by a backend server and database. This is a simulated interface.)</em>
+            </p>
+            <div id="auth-status" style="text-align:center; margin-bottom:1rem;">
+                <span id="auth-user-label">Not signed in</span>
+                <button id="signout-button" class="back-button hidden">Sign Out</button>
+            </div>
+
+            <h3>Upload New Questions (Lecturers)</h3>
+            <form id="upload-form" class="hidden">
+                <label for="subject-upload">Subject:</label>
+                <select id="subject-upload" name="subject" required>
+                    <option value="">Select a Subject</option>
+                    <!-- Options will be populated by JS -->
+                </select>
+
+                <label for="question-year">Year (e.g., 2023):</label>
+                <input type="number" id="question-year" name="year" min="2000" max="2025" required>
+
+                <label for="file-upload">Select Question File (PDF, DOCX):</label>
+                <input type="file" id="file-upload" accept=".pdf,.doc,.docx" required>
+                <button type="submit" class="form-button">Upload File</button>
+            </form>
+
+            <div class="uploaded-files-list">
+                <h3>Available Past Questions (Students)</h3>
+                <div id="download-files-container">
+                    <p>No files uploaded yet. Check back soon!</p>
+                    <!-- Download links will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Sign Up Section -->
+        <section id="signup-page" class="hidden">
+            <h2>Create Your Account</h2>
+            <p>Sign up or sign in to upload resources and track performance across devices.</p>
+            <div class="two-col">
+            <form id="signup-form">
+                    <h3>Create account</h3>
+                <label for="signup-username">Username:</label>
+                <input type="text" id="signup-username" name="username" required>
+
+                <label for="signup-email">Email:</label>
+                <input type="email" id="signup-email" name="email" required>
+
+                <label for="signup-password">Password:</label>
+                <input type="password" id="signup-password" name="password" required>
+
+                <label for="signup-confirm-password">Confirm Password:</label>
+                <input type="password" id="signup-confirm-password" name="confirm-password" required>
+
+                <button type="submit" class="form-button">Sign Up</button>
+            </form>
+
+                <form id="signin-form">
+                    <h3>Sign in</h3>
+                    <label for="signin-email">Email:</label>
+                    <input type="email" id="signin-email" name="email" required>
+
+                    <label for="signin-password">Password:</label>
+                    <input type="password" id="signin-password" name="password" required>
+
+                    <button type="submit" class="form-button">Sign In</button>
+                    <button id="reset-password" type="button" class="back-button">Forgot Password</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Contact Us Section -->
+        <section id="contact-page" class="hidden">
+            <h2>Contact Us</h2>
+            <p>Have questions or feedback? Reach out to us!</p>
+            <div id="weather-widget" style="margin-bottom:1rem;text-align:center;">
+                <button id="load-weather" class="form-button" type="button">Show Accra Weather</button>
+                <div id="weather-output" style="margin-top:0.5rem;"></div>
+            </div>
+            <form id="contact-form">
+                <label for="contact-name">Your Name:</label>
+                <input type="text" id="contact-name" name="name" required>
+
+                <label for="contact-email">Your Email:</label>
+                <input type="email" id="contact-email" name="email" required>
+
+                <label for="contact-message">Your Message:</label>
+                <textarea id="contact-message" name="message" rows="5" required></textarea>
+
+                <button type="submit" class="form-button">Send Message</button>
+            </form>
+        </section>
+
+        <!-- Chat Box Section -->
+        <section id="chat-page" class="hidden">
+            <h2>AI Assistant Chat</h2>
+            <p>Ask our AI assistant about WAEC subjects, study tips, or general questions!</p>
+            <div id="chat-container">
+                <div id="chat-messages">
+                    <div class="chat-message ai-message">Hello! I'm your AI assistant. How can I help you with your WAEC studies today?</div>
+                </div>
+                <form id="chat-input-form">
+                    <input type="text" id="chat-input" placeholder="Type your message here..." required>
+                    <button type="submit" id="send-button">Send</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 WAEC Prep for Ghanaian Students</p>
+    </footer>
+
+    <!-- Custom Message Box for alerts -->
+    <div id="message-box" class="message-box">
+        <div id="message-box-content" class="message-box-content"></div>
+        <button id="message-box-close">OK</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Accessibility Controls ---
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const increaseFontButton = document.getElementById('increaseFont');
+            const decreaseFontButton = document.getElementById('decreaseFont');
+            const body = document.body;
+
+            const DEFAULT_FONT_SIZE = 16; // px
+            let currentFontSize = parseFloat(localStorage.getItem('fontSize')) || DEFAULT_FONT_SIZE;
+
+            // Apply saved dark mode preference
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+
+            // Apply saved font size preference
+            body.style.fontSize = `${currentFontSize}px`;
+
+            darkModeToggle.addEventListener('change', () => {
+                if (darkModeToggle.checked) {
+                    body.classList.add('dark-mode');
+                    localStorage.setItem('darkMode', 'enabled');
+                } else {
+                    body.classList.remove('dark-mode');
+                    localStorage.setItem('darkMode', 'disabled');
+                }
+            });
+
+            increaseFontButton.addEventListener('click', () => {
+                currentFontSize += 2; // Increase by 2px
+                if (currentFontSize > 24) currentFontSize = 24; // Max font size
+                body.style.fontSize = `${currentFontSize}px`;
+                localStorage.setItem('fontSize', currentFontSize);
+            });
+
+            decreaseFontButton.addEventListener('click', () => {
+                currentFontSize -= 2; // Decrease by 2px
+                if (currentFontSize < 12) currentFontSize = 12; // Min font size
+                body.style.fontSize = `${currentFontSize}px`;
+                localStorage.setItem('fontSize', currentFontSize);
+            });
+
+
+            // --- Helper Function for Custom Message Box ---
+            function showMessageBox(message) {
+                const msgBox = document.getElementById('message-box');
+                const msgBoxContent = document.getElementById('message-box-content');
+                const msgBoxClose = document.getElementById('message-box-close');
+
+                msgBoxContent.textContent = message;
+                msgBox.style.display = 'block';
+
+                msgBoxClose.onclick = () => {
+                    msgBox.style.display = 'none';
+                };
+            }
+
+            // --- Navigation Logic ---
+            const sections = document.querySelectorAll('main section');
+            const navLinks = document.querySelectorAll('.nav-list a');
+            const hamburgerMenu = document.getElementById('hamburger-menu');
+            const navList = document.getElementById('nav-list');
+
+            function showSection(id) {
+                sections.forEach(section => {
+                    section.classList.add('hidden');
+                });
+                document.getElementById(id).classList.remove('hidden');
+
+                // Close hamburger menu on section change for mobile
+                if (window.innerWidth <= 768) {
+                    navList.classList.remove('active');
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetSection = e.target.dataset.section;
+                    showSection(targetSection);
+                });
+            });
+
+            hamburgerMenu.addEventListener('click', () => {
+                navList.classList.toggle('active');
+            });
+            hamburgerMenu.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    navList.classList.toggle('active');
+                }
+            });
+
+            // --- WAEC Subject Data (Simulated) ---
+            const subjects = [
+                "English Language", "Mathematics", "Integrated Science", "Social Studies",
+                "Biology", "Chemistry", "Physics", "Agricultural Science",
+                "Literature in English", "History", "Geography", "Government",
+                "Economics", "Business Management", "Financial Accounting", "Commerce",
+                "Creative Arts", "ICT (Elective)", "Technical Drawing", "Woodwork",
+                "Metalwork", "Building Construction", "Auto Mechanics", "Ghanaian Languages (e.g., Akan, Ewe, Ga)", "French"
+            ];
+
+            // Enhanced questionsData for detailed explanations and quiz options
+            const questionsData = {
+                "English Language": [
+                    { question: "What is a **noun**?", answer: "A **noun** is a word that names a person, place, thing, or idea.", explanation: "Nouns are fundamental building blocks of sentences, serving as subjects, objects, or complements. Understanding them is crucial for sentence construction and analysis.", options: ["A describing word", "A naming word", "An action word", "A connecting word"], correctAnswer: "A naming word" },
+                    { question: "Explain the difference between **affect** and **effect**.", answer: "**Affect** is usually a verb meaning to influence or produce a change in something. **Effect** is usually a noun meaning a result or consequence.", explanation: "This is a common English usage confusion. 'Affect' is the action, 'effect' is the outcome. Think 'A' for action, 'E' for end result.", options: ["Affect is a noun, Effect is a verb", "Affect is a verb, Effect is a noun", "They are synonyms", "Affect means cause, Effect means consequence"], correctAnswer: "Affect is a verb, Effect is a noun" },
+                    { question: "Provide an example of a **complex sentence**.", answer: "A **complex sentence** contains an independent clause and at least one dependent clause. Example: 'Although it was raining, we still went for a walk'.", explanation: "Complex sentences add depth by showing relationships between ideas (cause/effect, time, condition) using conjunctions like 'although', 'because', 'while'.", options: ["I like to read.", "She ran and he jumped.", "Because he studied hard, he passed the exam.", "Running is fun."], correctAnswer: "Because he studied hard, he passed the exam." },
+                    { question: "Identify the **main clause** in the sentence: 'When the bell rang, the students left the classroom.'", answer: "The main clause is 'the students left the classroom.'", explanation: "'When the bell rang' is a dependent (subordinate) clause; the main clause contains the core meaning and can stand alone.", options: ["When the bell rang", "The students left the classroom", "When the bell rang, the students", "The classroom"], correctAnswer: "The students left the classroom" },
+                    { question: "Which sentence uses the **colon** correctly?", answer: "She brought three items to the study group: past questions, a calculator, and water.", explanation: "Use a colon after an independent clause to introduce a list, quotation, or explanation.", options: ["She brought: past questions, a calculator, and water.", "She brought three items to the study group: past questions, a calculator, and water.", "She: brought three items to the study group, past questions, a calculator, and water.", "She brought three items: and they were, past questions, a calculator, and water."], correctAnswer: "She brought three items to the study group: past questions, a calculator, and water." }
+                ],
+                "Mathematics": [
+                    { question: "Solve for $x$: $2x + 7 = 15$.", answer: "To solve for $x$: <br/>$2x = 15 - 7$ <br/>$2x = 8$ <br/>$x = 8 / 2$ <br/>$x = 4$.", explanation: "This is a basic linear equation. The goal is to isolate 'x' by performing inverse operations. First, subtract 7 from both sides, then divide by 2.", options: ["x = 3", "x = 4", "x = 5", "x = 11"], correctAnswer: "x = 4" },
+                    { question: "What is the formula for the **area of a triangle**?", answer: "The formula for the **area of a triangle** is $A = \\frac{1}{2}bh$, where $A$ is the area, $b$ is the base, and $h$ is the height.", explanation: "The area of a triangle is half the area of a parallelogram (base x height) that can be formed from it. Hence, the factor of 1/2.", options: ["A = bh", "A = 2bh", "A = 1/2bh", "A = b+h"], correctAnswer: "A = 1/2bh" },
+                    { question: "Simplify the expression: $3(x + 2) - 4x$.", answer: "To simplify: <br/>$3(x + 2) - 4x$ <br/>$= 3x + 6 - 4x$ <br/>$= (3x - 4x) + 6$ <br/>$= -x + 6$.", explanation: "First, use the distributive property ($3 \\times x + 3 \\times 2$). Then, combine like terms ($3x$ and $-4x$).", options: ["-x + 2", "x + 6", "-x + 6", "7x + 6"], correctAnswer: "-x + 6" },
+                    { question: "Solve for $x$: $3x - 5 = 16$.", answer: "$3x = 21$ so $x = 7$.", explanation: "Add 5 to both sides to get $3x = 21$, then divide by 3.", options: ["x = 5", "x = 6", "x = 7", "x = 8"], correctAnswer: "x = 7" },
+                    { question: "What is the **area of a circle** with radius $r = 7$?", answer: "$A = \\pi r^2 = 49\\pi$.", explanation: "Use $A = \\pi r^2$ and substitute $r = 7$.", options: ["14\\pi", "49\\pi", "98\\pi", "7\\pi"], correctAnswer: "49\\pi" }
+                ],
+                "Integrated Science": [
+                    { question: "What is **photosynthesis** and why is it important?", answer: "**Photosynthesis** is the process by which green plants and some other organisms use sunlight to synthesize foods from carbon dioxide and water. It's important because it produces the oxygen we breathe and the food that sustains most life on Earth.", explanation: "Photosynthesis is the cornerstone of most ecosystems, converting light energy into chemical energy. Without it, the atmospheric oxygen would deplete and most food chains would collapse.", options: ["Process of making artificial light", "Process by which plants convert sunlight into food", "Process of water evaporation", "Process of plant decay"], correctAnswer: "Process by which plants convert sunlight into food" },
+                    { question: "Name two **renewable sources of energy**.", answer: "Two **renewable sources of energy** are solar energy (from the sun) and wind energy (from wind turbines).", explanation: "Renewable energy sources are naturally replenished on a human timescale, unlike fossil fuels. They are crucial for sustainable development and reducing carbon emissions.", options: ["Coal and Oil", "Solar and Wind", "Natural Gas and Nuclear", "Biomass and Uranium"], correctAnswer: "Solar and Wind" },
+                    { question: "Which of the following is NOT a common **state of matter** under normal conditions?", answer: "Plasma", explanation: "Under everyday conditions, the common states are solid, liquid, and gas. Plasma exists at very high temperatures or in ionized gases.", options: ["Solid", "Liquid", "Gas", "Plasma"], correctAnswer: "Plasma" },
+                    { question: "What is the role of **chlorophyll** in plants?", answer: "Chlorophyll absorbs light energy to drive photosynthesis.", explanation: "Chlorophyll pigments in chloroplasts capture light energy, which is converted into chemical energy during photosynthesis.", options: ["Transporting water", "Absorbing light energy", "Storing starch", "Providing structural support"], correctAnswer: "Absorbing light energy" }
+                ],
+                "Social Studies": [
+                    { question: "Explain the concept of **democracy**.", answer: "**Democracy** is a system of government where the citizens exercise power directly or elect representatives from among themselves to form a governing body, such as a parliament. It is often characterized by free and fair elections, rule of law, and protection of human rights.", explanation: "Democracy is often contrasted with autocracy. Its core principles include popular sovereignty, equality, and liberty, allowing citizens a voice in their governance.", options: ["Rule by a king", "Rule by the people", "Rule by the military", "Rule by religious leaders"], correctAnswer: "Rule by the people" },
+                    { question: "What are the main functions of the **District Assemblies in Ghana**?", answer: "The **District Assemblies in Ghana** are local government units responsible for local administration and development. Their main functions include planning, budgeting, and implementing local development projects, collecting revenue, and providing basic services like sanitation and education.", explanation: "District Assemblies are vital for decentralized governance, bringing decision-making closer to the people and addressing local needs effectively.", options: ["Managing national security", "Conducting national elections", "Local administration and development", "Issuing national passports"], correctAnswer: "Local administration and development" },
+                    { question: "Which of the following is a common cause of **rural-urban migration** in Ghana?", answer: "Search for employment opportunities.", explanation: "People often move from rural areas to cities for jobs, education, and better services.", options: ["Abundant farmland in cities", "Search for employment opportunities", "Lower cost of living in cities", "Lack of social amenities in cities"], correctAnswer: "Search for employment opportunities" },
+                    { question: "Which of the following is a **civic responsibility** of citizens?", answer: "Paying taxes", explanation: "Civic responsibilities include paying taxes, obeying laws, and participating in civic processes.", options: ["Paying taxes", "Avoiding voting", "Ignoring laws you disagree with", "Setting interest rates"], correctAnswer: "Paying taxes" }
+                ],
+                "Biology": [
+                    { question: "Describe the function of **mitochondria** in a cell.", answer: "**Mitochondria** are often called the 'powerhouses' of the cell. Their main function is to generate most of the chemical energy needed to power the cell's biochemical reactions, which is stored in adenosine triphosphate (ATP).", explanation: "Cellular respiration, the process of converting nutrients into energy, primarily occurs in the mitochondria. This energy is essential for all cellular activities.", options: ["Protein synthesis", "Waste disposal", "Energy production", "Cell division"], correctAnswer: "Energy production" },
+                    { question: "What is **osmosis**?", answer: "**Osmosis** is the movement of water molecules from a region of higher water concentration to a region of lower water concentration, across a semi-permeable membrane.", explanation: "Osmosis is a crucial process in biology, regulating water balance in cells and transport across membranes. It's driven by the difference in water potential.", options: ["Movement of solutes", "Movement of water across a membrane", "Movement of gases", "Movement of solids"], correctAnswer: "Movement of water across a membrane" },
+                    { question: "What is **diffusion**?", answer: "Diffusion is the movement of particles from a region of higher concentration to a region of lower concentration.", explanation: "Diffusion occurs in gases and liquids and does not require a selectively permeable membrane.", options: ["Movement from low to high concentration", "Movement from high to low concentration", "Movement of water only", "Movement requiring energy"], correctAnswer: "Movement from high to low concentration" },
+                    { question: "Which organelle is primarily responsible for **protein synthesis**?", answer: "Ribosomes", explanation: "Ribosomes translate mRNA to build polypeptide chains (proteins).", options: ["Mitochondria", "Ribosomes", "Lysosomes", "Golgi apparatus"], correctAnswer: "Ribosomes" }
+                ],
+                "Chemistry": [
+                    { question: "What is the **pH scale** used for?", answer: "The **pH scale** is used to specify the acidity or basicity of an aqueous solution. It ranges from 0 to 14, where 7 is neutral, less than 7 is acidic, and greater than 7 is basic (alkaline).", explanation: "The pH scale is a logarithmic scale, meaning a change of one pH unit represents a tenfold change in acidity or basicity. It's vital in chemistry and biology.", options: ["Measuring temperature", "Measuring mass", "Measuring acidity or basicity", "Measuring volume"], correctAnswer: "Measuring acidity or basicity" },
+                    { question: "Define an **acid** and give an example.", answer: "An **acid** is a substance that produces hydrogen ions ($H^+$) when dissolved in water. Example: Hydrochloric acid ($HCl$).", explanation: "Acids have a sour taste, react with metals, and turn blue litmus paper red. They are corrosive and important in many industrial processes.", options: ["A substance that tastes bitter", "A substance that produces $OH^- $ ions", "A substance that produces $H^+$ ions", "A substance that is slippery"], correctAnswer: "A substance that produces $H^+$ ions" },
+                    { question: "What does **atomic number** represent?", answer: "The number of protons in the nucleus of an atom.", explanation: "Atomic number defines an element; it also equals the number of electrons in a neutral atom.", options: ["Number of neutrons", "Number of protons", "Number of nucleons", "Number of isotopes"], correctAnswer: "Number of protons" },
+                    { question: "A reaction between an acid and a base to form salt and water is called?", answer: "Neutralization", explanation: "Neutralization occurs when $H^+$ from the acid combines with $OH^-$ from the base to form water.", options: ["Oxidation", "Reduction", "Neutralization", "Hydrolysis"], correctAnswer: "Neutralization" }
+                ],
+                "Physics": [
+                    { question: "State **Newton's First Law of Motion**.", answer: "**Newton's First Law of Motion** (also known as the Law of Inertia) states that an object at rest stays at rest and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced force.", explanation: "This law introduces the concept of inertia, which is the resistance of any physical object to any change in its state of motion, including changes to its speed, direction, or state of rest.", options: ["For every action, there is an equal and opposite reaction.", "Force equals mass times acceleration.", "An object at rest stays at rest, and an object in motion stays in motion unless acted upon by an external force.", "Energy cannot be created or destroyed."], correctAnswer: "An object at rest stays at rest, and an object in motion stays in motion unless acted upon by an external force." },
+                    { question: "What is the unit of **electrical resistance**?", answer: "The unit of **electrical resistance** is the **Ohm** ($\\Omega$)." , explanation: "Electrical resistance is a measure of the opposition to current flow in an electrical circuit. It's inversely proportional to the conductance. The Ohm is named after Georg Simon Ohm.", options: ["Volt", "Ampere", "Watt", "Ohm"], correctAnswer: "Ohm" },
+                    { question: "A car travels 150 km in 3 hours. What is its **average speed**?", answer: "50 km/h", explanation: "Average speed = total distance / total time = 150 / 3 = 50 km/h.", options: ["45 km/h", "50 km/h", "55 km/h", "60 km/h"], correctAnswer: "50 km/h" },
+                    { question: "What is the SI unit of **power**?", answer: "Watt (W)", explanation: "Power is the rate of doing work or energy transfer per unit time.", options: ["Joule", "Newton", "Watt", "Pascal"], correctAnswer: "Watt" }
+                ],
+                "Agricultural Science": [
+                    { question: "Name two **common crop diseases** and how they can be controlled.", answer: "Two common crop diseases are **Maize Streak Virus** (controlled by planting resistant varieties) and **Cassava Mosaic Disease** (controlled by using disease-free planting materials and resistant varieties).", explanation: "Disease control is vital for maximizing crop yields and ensuring food security. Integrated Pest Management (IPM) strategies combine various methods to minimize disease impact.", options: ["Rust and Rot (by chemical sprays)", "Smut and Blight (by crop rotation)", "Maize Streak Virus and Cassava Mosaic Disease (by resistant varieties)", "Mildew and Wilting (by proper watering)"], correctAnswer: "Maize Streak Virus and Cassava Mosaic Disease (by resistant varieties)" },
+                    { question: "What is the importance of **crop rotation**?", answer: "**Crop rotation** helps in maintaining soil fertility, controlling pests and diseases, and improving soil structure by alternating different types of crops grown in the same area over successive seasons.", explanation: "Crop rotation diversifies nutrient demands, breaks pest and disease cycles, and can reduce the need for synthetic fertilizers and pesticides, promoting sustainable agriculture.", options: ["To make farming faster", "To increase water usage", "To maintain soil fertility and control pests", "To use more fertilizers"], correctAnswer: "To maintain soil fertility and control pests" }
+                ],
+                "Literature in English": [
+                    { question: "What is **figurative language**?", answer: "**Figurative language** uses words or expressions with a meaning that is different from the literal interpretation. It is used to add depth, imagery, and emotional intensity to writing. Examples include metaphors, similes, personification, and hyperbole.", explanation: "Figurative language enhances the reader's understanding and engagement by creating vivid mental images and emotional connections, moving beyond plain descriptions.", options: ["Language used in scientific texts", "Language that is very direct and literal", "Language that uses words with a non-literal meaning", "Language spoken by a famous person"], correctAnswer: "Language that uses words with a non-literal meaning" },
+                    { question: "Who wrote 'The Concubine'?", answer: "'The Concubine' was written by the Nigerian author **Elechi Amadi**.", explanation: "Elechi Amadi was a prominent Nigerian novelist known for his works that explore the traditional African society and its conflicts with modernity. 'The Concubine' is one of his most celebrated novels.", options: ["Chinua Achebe", "Wole Soyinka", "Elechi Amadi", "Ngugi wa Thiong'o"], correctAnswer: "Elechi Amadi" }
+                ,
+                    { question: "Identify the figure of speech: 'The classroom was a zoo.'", answer: "This is a **metaphor**.", explanation: "A metaphor directly compares two unlike things without using 'like' or 'as'.", options: ["Simile", "Metaphor", "Personification", "Hyperbole"], correctAnswer: "Metaphor" },
+                    { question: "In poetry, what is a **persona**?", answer: "The **persona** is the speaker or voice in a poem, not necessarily the poet.", explanation: "The persona can be a fictional character or perspective adopted by the poet to convey ideas.", options: ["The poet's real identity", "The narrator or voice of the poem", "A minor character in a play", "The main theme of the poem"], correctAnswer: "The narrator or voice of the poem" },
+                    { question: "A stanza with a rhyme scheme of 'abab' is an example of what?", answer: "An **alternate rhyme** scheme.", explanation: "Alternate (or cross) rhyme occurs when the first and third lines rhyme, and the second and fourth lines rhyme.", options: ["Couplet rhyme", "Alternate rhyme", "Enclosed rhyme", "Monorhyme"], correctAnswer: "Alternate rhyme" }
+                ],
+                "History": [
+                    { question: "Who was the **first President of Ghana**?", answer: "The **first President of Ghana** was **Osagyefo Dr. Kwame Nkrumah**.", explanation: "Kwame Nkrumah was a pivotal figure in Ghana's independence movement and a leading advocate of Pan-Africanism. His presidency marked Ghana's transition to a republic.", options: ["John A. Kufuor", "Jerry Rawlings", "Kwame Nkrumah", "J.B. Danquah"], correctAnswer: "Kwame Nkrumah" },
+                    { question: "What was the significance of the **Berlin Conference of 1884-1885**?", answer: "The **Berlin Conference** regulated European colonization and trade in Africa during the New Imperialism period. It formalized the 'Scramble for Africa' by setting rules for the partitioning of the continent among European powers.", explanation: "This conference had a profound and lasting impact on the political geography and socio-economic development of Africa, often seen as a key event leading to colonial exploitation.", options: ["It established the African Union.", "It led to the independence of African nations.", "It formalized the division of Africa among European powers.", "It promoted free trade in Africa."], correctAnswer: "It formalized the division of Africa among European powers." }
+                ],
+                "Geography": [
+                    { question: "What is **desertification**?", answer: "**Desertification** is the process by which fertile land becomes desert, typically as a result of drought, deforestation, or inappropriate agriculture.", explanation: "Desertification is a significant environmental issue, especially in arid and semi-arid regions. It leads to loss of biodiversity, reduced agricultural productivity, and can contribute to climate change.", options: ["The growth of deserts into cities", "The process of making fertile land unproductive", "The formation of new deserts", "The study of deserts"], correctAnswer: "The process of making fertile land unproductive" },
+                    { question: "Name the capital city of **Ghana**.", answer: "The capital city of **Ghana** is **Accra**.", explanation: "Accra is not only the capital but also the largest city of Ghana, serving as its economic and administrative hub.", options: ["Kumasi", "Tamale", "Accra", "Cape Coast"], correctAnswer: "Accra" },
+                    { question: "What is the latitude of the **Equator**?", answer: "0°", explanation: "The Equator is the line of 0 degrees latitude, dividing Earth into Northern and Southern Hemispheres.", options: ["0°", "23.5°", "45°", "90°"], correctAnswer: "0°" },
+                    { question: "Which of the following is a **renewable natural resource**?", answer: "Wind", explanation: "Wind energy is renewable; it replenishes naturally.", options: ["Coal", "Oil", "Wind", "Natural gas"], correctAnswer: "Wind" }
+                ],
+                "Government": [
+                    { question: "What is the principle of **separation of powers**?", answer: "The principle of **separation of powers** divides governmental responsibilities into distinct branches (legislative, executive, and judicial) to prevent the concentration of power in any single branch, thereby protecting liberty and preventing tyranny.", explanation: "This principle, advocated by Montesquieu, aims to create a system of checks and balances, ensuring no single branch becomes too powerful and safeguarding individual freedoms.", options: ["All power is held by one person.", "Power is divided among different levels of government.", "Power is divided into legislative, executive, and judicial branches.", "Power is shared between the central and regional governments."], correctAnswer: "Power is divided into legislative, executive, and judicial branches." },
+                    { question: "Explain the role of the **Electoral Commission in Ghana**.", answer: "The **Electoral Commission of Ghana** is an independent body responsible for organizing and conducting all public elections and referenda in Ghana. Its roles include compiling and revising the voters' register, demarcating electoral boundaries, and declaring election results.", explanation: "The independence of the Electoral Commission is crucial for ensuring free, fair, and transparent elections, which are cornerstones of a democratic system.", options: ["To make laws for the country", "To appoint judges", "To organize and conduct elections and referenda", "To manage the country's economy"], correctAnswer: "To organize and conduct elections and referenda" },
+                    { question: "What is the **rule of law**?", answer: "The principle that all persons and institutions are subject to and accountable to law that is fairly applied and enforced.", explanation: "Rule of law ensures equality before the law and prevents arbitrary governance.", options: ["Government above the law", "Law applied only to citizens", "Everyone is subject to the law", "Only judges are subject to the law"], correctAnswer: "Everyone is subject to the law" },
+                    { question: "What are **checks and balances**?", answer: "Mechanisms that allow each branch of government to limit the powers of the other branches.", explanation: "They prevent any one branch from becoming too powerful.", options: ["Elections held every year", "Courts making laws", "Mechanisms to limit powers among branches", "Citizens voting directly on laws"], correctAnswer: "Mechanisms to limit powers among branches" }
+                ],
+                "Economics": [
+                    { question: "Define **inflation**.", answer: "**Inflation** is a general increase in prices and fall in the purchasing value of money.", explanation: "Inflation means that with the same amount of money, you can buy fewer goods and services than before. It impacts purchasing power and economic stability.", options: ["A decrease in prices", "A general increase in prices", "An increase in production", "A decrease in unemployment"], correctAnswer: "A general increase in prices" },
+                    { question: "What is the concept of **supply and demand**?", answer: "**Supply and demand** is a fundamental economic principle that describes the relationship between the availability of a product or service and the desire of buyers for it. It explains how prices are determined in a market economy.", explanation: "In a competitive market, the interaction of supply (what producers are willing to offer) and demand (what consumers are willing to buy) determines the equilibrium price and quantity.", options: ["How much money people earn", "The relationship between product availability and consumer desire", "Government control over production", "International trade agreements"], correctAnswer: "The relationship between product availability and consumer desire" },
+                    { question: "What is **opportunity cost**?", answer: "The value of the next best alternative forgone when a choice is made.", explanation: "Because resources are scarce, choosing one option means giving up the benefits of another.", options: ["The total cost of production", "The money price of a good", "The value of the next best alternative forgone", "The sunk cost"], correctAnswer: "The value of the next best alternative forgone" },
+                    { question: "What does **GDP** measure?", answer: "The total monetary value of all final goods and services produced within a country's borders in a given period.", explanation: "Gross Domestic Product indicates the size of an economy.", options: ["Total exports only", "Government spending only", "Household income only", "Value of all final goods and services produced domestically"], correctAnswer: "Value of all final goods and services produced domestically" }
+                ],
+                "Business Management": [
+                    { question: "What are the four **P's of marketing**?", answer: "The four **P's of marketing** are Product, Price, Place, and Promotion. These are key elements that must be considered when developing a marketing strategy.", explanation: "These four elements form the 'marketing mix' and are essential for effectively positioning a product or service in the market to meet customer needs and organizational objectives.", options: ["Planning, People, Profit, Publicity", "Product, Price, Place, Promotion", "Process, Production, People, Profit", "Policy, Product, Price, Performance"], correctAnswer: "Product, Price, Place, Promotion" },
+                    { question: "Explain the importance of **customer satisfaction**.", answer: "**Customer satisfaction** is crucial for business success because satisfied customers are more likely to be loyal, make repeat purchases, and recommend the business to others, leading to increased revenue and a stronger brand reputation.", explanation: "High customer satisfaction leads to repeat business, positive word-of-mouth referrals, and enhanced brand loyalty, all contributing to long-term business growth and profitability.", options: ["It helps reduce costs.", "It directly leads to higher profits.", "It ensures customer loyalty and positive word-of-mouth.", "It makes products cheaper."], correctAnswer: "It ensures customer loyalty and positive word-of-mouth." }
+                ,
+                    { question: "What does **SWOT** analysis stand for?", answer: "**SWOT** stands for Strengths, Weaknesses, Opportunities, and Threats.", explanation: "It's a strategic planning tool used to evaluate internal capabilities and external environment.", options: ["Strategy, Work, Objectives, Targets", "Strengths, Weaknesses, Opportunities, Threats", "Sales, Wages, Operations, Turnover", "Skills, Workload, Options, Trends"], correctAnswer: "Strengths, Weaknesses, Opportunities, Threats" },
+                    { question: "The **break-even point** is:", answer: "The level of output or sales at which total revenue equals total cost.", explanation: "At break-even, a firm makes no profit and incurs no loss.", options: ["Where marginal cost equals marginal revenue", "Where total revenue equals total cost", "Where fixed cost equals variable cost", "Where price equals average variable cost"], correctAnswer: "Where total revenue equals total cost" },
+                    { question: "Which leadership style involves team participation in decision-making?", answer: "The **democratic** leadership style.", explanation: "Democratic leaders encourage input and discussion before decisions are made.", options: ["Autocratic", "Democratic", "Laissez-faire", "Bureaucratic"], correctAnswer: "Democratic" }
+                ],
+                "Financial Accounting": [
+                    { question: "What is the **accounting equation**?", answer: "The **accounting equation** is: **Assets = Liabilities + Equity**. It forms the basis of double-entry bookkeeping and shows that what a company owns (assets) is equal to what it owes to others (liabilities) plus what it owes to its owners (equity).", explanation: "This fundamental equation is the bedrock of financial accounting, ensuring that the balance sheet always balances. It represents the financial position of an entity at a given point in time.", options: ["Revenue - Expenses = Profit", "Assets + Liabilities = Equity", "Assets = Liabilities + Equity", "Cash In = Cash Out"], correctAnswer: "Assets = Liabilities + Equity" },
+                    { question: "Define **depreciation**.", answer: "**Depreciation** is the accounting method of allocating the cost of a tangible asset over its useful life. It reduces the value of the asset on the balance sheet and recognizes the expense of using the asset over time.", explanation: "Depreciation reflects the wear and tear or obsolescence of an asset over time. It's a non-cash expense that impacts both the balance sheet (asset value) and the income statement (expense).", options: ["Increase in asset value", "Sale of an asset", "Allocation of asset cost over its useful life", "Repairing an asset"], correctAnswer: "Allocation of asset cost over its useful life" }
+                ,
+                    { question: "What is a **ledger**?", answer: "A **ledger** is the principal book or digital record containing accounts to which transactions are posted from journals.", explanation: "The ledger summarizes transactions by account, forming the basis for financial statements.", options: ["A source document", "A subsidiary book for petty cash only", "The principal book of accounts", "An invoice"], correctAnswer: "The principal book of accounts" },
+                    { question: "The main purpose of a **trial balance** is to:", answer: "Check the arithmetical accuracy of postings to the ledger.", explanation: "If total debits equal total credits, it suggests (but does not prove) posting accuracy.", options: ["Prepare the income statement", "Check the arithmetical accuracy of postings", "Calculate depreciation", "Assess profitability"], correctAnswer: "Check the arithmetical accuracy of postings" },
+                    { question: "Which of the following is NOT a **current asset**?", answer: "Machinery", explanation: "Machinery is a non-current (fixed) asset used in operations.", options: ["Inventory", "Accounts receivable", "Cash", "Machinery"], correctAnswer: "Machinery" }
+                ],
+                "Commerce": [
+                    { question: "What is **e-commerce**?", answer: "**E-commerce** (electronic commerce) refers to the buying and selling of goods or services using the internet, and the transfer of money and data to execute these transactions.", explanation: "E-commerce has revolutionized global trade, offering convenience, wider market reach, and new business models, from online retail to digital services.", options: ["Trading goods in physical markets", "Buying and selling using only cash", "Buying and selling goods/services over the internet", "Trading with foreign countries only"], correctAnswer: "Buying and selling goods/services over the internet" },
+                    { question: "Explain the role of a **middleman (intermediary)** in commerce.", answer: "A **middleman** or **intermediary** facilitates the flow of goods or services between producers and consumers. They can include wholesalers, retailers, agents, and brokers, helping to bridge geographical distances, break bulk, and provide market information.", explanation: "Intermediaries perform various functions, including sorting, storing, promoting, and financing, which add value and improve efficiency in the distribution channel, connecting producers to end-users.", options: ["They only produce goods.", "They transport goods from producers to consumers.", "They facilitate the flow of goods between producers and consumers.", "They set government policies on trade."], correctAnswer: "They facilitate the flow of goods between producers and consumers." }
+                ],
+                "Creative Arts": [
+                    { question: "What is **composition** in visual arts?", answer: "**Composition** in visual arts refers to the arrangement of elements within a work of art. It involves organizing lines, shapes, colors, and forms to create a visually appealing and unified whole.", explanation: "Good composition guides the viewer's eye, creates balance, and conveys the artist's intended message effectively. Principles like balance, rhythm, emphasis, and unity are key.", options: ["The materials used to create art", "The subject matter of the artwork", "The arrangement of elements in an artwork", "The history of art"], correctAnswer: "The arrangement of elements in an artwork" },
+                    { question: "Name two **traditional Ghanaian musical instruments**.", answer: "Two **traditional Ghanaian musical instruments** are the **Atumpan** (talking drums) and the **Seperewa** (a type of harp-lute).", explanation: "Ghanaian traditional music is rich and diverse, with instruments like the Atumpan playing a significant role in communication and cultural ceremonies, while Seperewa offers unique melodic contributions.", options: ["Guitar and Piano", "Violin and Flute", "Atumpan and Seperewa", "Trumpet and Saxophone"], correctAnswer: "Atumpan and Seperewa" }
+                ],
+                "ICT (Elective)": [
+                    { question: "What does **URL** stand for?", answer: "**URL** stands for **Uniform Resource Locator**. It is the address of a given unique resource on the World Wide Web.", explanation: "A URL identifies a resource on the internet and specifies the protocol used to retrieve it, such as HTTP for web pages or FTP for file transfers. It's how your browser finds websites.", options: ["Universal Resource Link", "Uniform Remote Location", "Uniform Resource Locator", "Unlimited Resource Link"], correctAnswer: "Uniform Resource Locator" },
+                    { question: "Explain the difference between **hardware** and **software**.", answer: "**Hardware** refers to the physical components of a computer system (e.g., CPU, RAM, keyboard). **Software** refers to the programs and applications that run on the hardware (e.g., operating system, web browser).", explanation: "Hardware is tangible and performs the physical operations, while software is intangible instructions that tell the hardware what to do. They are interdependent; neither can function effectively without the other.", options: ["Hardware is internal, Software is external.", "Hardware is physical, Software is programs.", "Hardware is for gaming, Software is for work.", "They are the same thing."], correctAnswer: "Hardware is physical, Software is programs." }
+                ],
+                "Technical Drawing": [
+                    { question: "What is the purpose of **orthographic projection**?", answer: "**Orthographic projection** is a method of representing three-dimensional objects in two dimensions. It uses multiple views (front, top, side) to accurately show the object's shape and dimensions, especially useful in engineering and architecture.", explanation: "Orthographic projection provides precise, scaled representations of an object from different viewpoints, removing distortion and making it ideal for manufacturing and construction where exact dimensions are critical.", options: ["To create artistic drawings", "To show objects in perspective", "To represent 3D objects in 2D using multiple views", "To sketch ideas quickly"], correctAnswer: "To represent 3D objects in 2D using multiple views" },
+                    { question: "Define a **construction line**.", answer: "A **construction line** (or layout line) in technical drawing is a light, thin line used as a guide to draw other lines and shapes. It is not part of the finished drawing.", explanation: "Construction lines are temporary, guiding marks that help ensure accuracy in the initial stages of drawing. They are typically erased or made very faint in the final drawing.", options: ["A very thick line", "A line that shows the final outline", "A light, thin guide line for drawing", "A line used for dimensioning"], correctAnswer: "A light, thin guide line for drawing" }
+                ],
+                "Woodwork": [
+                    { question: "Name two **common woodworking joints**.", answer: "Two **common woodworking joints** are the **dovetail joint** (strong, interlocking joint often used in drawers) and the **mortise and tenon joint** (strong joint used to connect two pieces of wood at a 90-degree angle, common in furniture making).", explanation: "These joints are fundamental in woodworking for creating strong, durable furniture and structures. Each offers unique aesthetic and structural advantages.", options: ["Nail joint and Screw joint", "Glue joint and Tape joint", "Dovetail joint and Mortise and Tenon joint", "Staple joint and Clamp joint"], correctAnswer: "Dovetail joint and Mortise and Tenon joint" },
+                    { question: "What is the purpose of **sanding** wood?", answer: "**Sanding** wood is done to smooth its surface, remove imperfections, prepare it for finishing (like staining or varnishing), and ensure a better appearance and feel.", explanation: "Sanding is a critical step in woodworking, refining the surface texture, opening up the wood grain for finishes, and removing tool marks, leading to a professional final product.", options: ["To make the wood stronger", "To change the wood's color", "To smooth the surface and prepare for finishing", "To cut the wood into shape"], correctAnswer: "To smooth the surface and prepare for finishing" }
+                ],
+                "Metalwork": [
+                    { question: "What is **annealing** in metalwork?", answer: "**Annealing** is a heat treatment process that alters the microstructure of a material to change its mechanical or electrical properties. It typically involves heating the material to above its recrystallization temperature, holding it at that temperature for a specified time, and then slowly cooling it. This reduces hardness, increases ductility, and removes internal stresses.", explanation: "Annealing makes metals softer and more workable, reducing internal stresses that can cause cracking. It's crucial for processes like forming, machining, and improving conductivity.", options: ["Heating metal to make it harder", "Melting metal to cast it", "A heat treatment to reduce hardness and increase ductility", "Coating metal to prevent rust"], correctAnswer: "A heat treatment to reduce hardness and increase ductility" },
+                    { question: "Name a tool used for **cutting metal sheets**.", answer: "A tool used for **cutting metal sheets** is **tin snips** (or sheet metal snips).", explanation: "Tin snips are manual tools designed for cutting thin sheets of metal. They come in various types (straight, left, right cut) for different cutting directions.", options: ["Hammer", "Wrench", "Tin snips", "Screwdriver"], correctAnswer: "Tin snips" }
+                ],
+                "Building Construction": [
+                    { question: "What is the function of a **foundation** in a building?", answer: "The function of a **foundation** in a building is to safely transfer the load of the entire structure to the ground, ensuring stability and preventing settlement or collapse.", explanation: "The foundation is the lowest part of a structure, transferring structural loads to the soil or rock beneath. Its design is critical for the stability and longevity of the entire building.", options: ["To provide shelter", "To support the roof", "To transfer the building's load to the ground", "To decorate the building"], correctAnswer: "To transfer the building's load to the ground" },
+                    { question: "Explain the term **setting out** in building construction.", answer: "**Setting out** (or layout) is the process of transferring the design from architectural drawings to the actual ground on the building site. It involves marking out the positions of the building's corners, walls, and other elements accurately.", explanation: "Accurate setting out is fundamental as it establishes the precise location and dimensions of all structural elements, preventing costly errors later in the construction process.", options: ["Mixing cement and sand", "Laying bricks for walls", "Transferring building design from drawings to the site", "Painting the finished building"], correctAnswer: "Transferring building design from drawings to the site" }
+                ],
+                "Auto Mechanics": [
+                    { question: "What is the purpose of the **engine's cooling system**?", answer: "The purpose of the **engine's cooling system** is to regulate the engine's temperature by dissipating excess heat generated during combustion, preventing overheating and ensuring optimal operating conditions.", explanation: "The cooling system prevents engine components from overheating, which can cause severe damage. It uses coolant to absorb heat and a radiator to release it into the atmosphere.", options: ["To make the engine run faster", "To reduce engine noise", "To prevent engine overheating", "To filter engine oil"], correctAnswer: "To prevent engine overheating" },
+                    { question: "Name three **components of a vehicle's braking system**.", answer: "Three components of a vehicle's **braking system** are brake pads, brake calipers, and brake discs (or rotors).", explanation: "These components work together to convert the vehicle's kinetic energy into thermal energy through friction, slowing and stopping the vehicle safely. Other key parts include the master cylinder and brake lines.", options: ["Steering wheel, tires, engine", "Brake pads, brake calipers, brake discs", "Battery, alternator, spark plugs", "Fuel tank, exhaust, transmission"], correctAnswer: "Brake pads, brake calipers, brake discs" }
+                ],
+                "Ghanaian Languages (e.g., Akan, Ewe, Ga)": [
+                    { question: "Translate 'Akwaaba' from Akan to English.", answer: "'Akwaaba' means '**Welcome**' in Akan.", explanation: "'Akwaaba' is a widely used and important greeting in Ghana, reflecting the country's hospitality.", options: ["Goodbye", "Thank you", "Welcome", "Hello"], correctAnswer: "Welcome" },
+                    { question: "What is a common greeting in Ewe?", answer: "A common greeting in Ewe is '**Woézɔ**' (Welcome) or '**Ɖe kpe ɖe nu**' (How are you?).", explanation: "Greetings are fundamental to cultural interaction. Understanding basic greetings in local languages like Ewe shows respect and helps build connections.", options: ["Medaase", "Woézɔ", "Noko", "Agoo"], correctAnswer: "Woézɔ" }
+                ],
+                "French": [
+                    { question: "Translate 'Bonjour' to English.", answer: "'Bonjour' means '**Good day**' or '**Hello**' in English.", explanation: "This is one of the most basic and essential greetings in French, used widely in both formal and informal contexts during the daytime.", options: ["Good night", "Goodbye", "Good day", "Thank you"], correctAnswer: "Good day" },
+                    { question: "How do you say 'Thank you' in French?", answer: "You say 'Thank you' as '**Merci**' in French.", explanation: "'Merci' is a simple yet polite way to express gratitude in French, crucial for everyday communication.", options: ["Salut", "S'il vous plaît", "Merci", "Au revoir"], correctAnswer: "Merci" }
+                ]
+            };
+
+
+            // --- Past Questions Section Logic ---
+            const subjectCardsContainer = document.querySelector('.subject-cards');
+            const questionsSection = document.getElementById('questions-section');
+            const subjectTitle = document.getElementById('subject-title');
+            const questionsContainer = document.getElementById('questions-container');
+            const subjectsListSection = document.getElementById('subjects-page');
+            const backToSubjectsButton = document.getElementById('back-to-subjects');
+
+            const questionSearchInput = document.getElementById('question-search');
+            const filterSubjectSelect = document.getElementById('filter-subject');
+
+            function populateSubjectFilters() {
+                subjects.forEach(subject => {
+                    const optionForFilter = document.createElement('option');
+                    optionForFilter.value = subject;
+                    optionForFilter.textContent = subject;
+                    filterSubjectSelect.appendChild(optionForFilter);
+
+                    const optionForUpload = document.createElement('option');
+                    optionForUpload.value = subject;
+                    optionForUpload.textContent = subject;
+                    document.getElementById('subject-upload').appendChild(optionForUpload);
+
+                    const optionForQuiz = document.createElement('option');
+                    optionForQuiz.value = subject;
+                    optionForQuiz.textContent = subject;
+                    document.getElementById('quiz-subject-select').appendChild(optionForQuiz);
+                });
+            }
+
+            function renderSubjectCards() {
+                subjectCardsContainer.innerHTML = '';
+                subjects.forEach(subject => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `<h3>${subject}</h3>`;
+                    card.addEventListener('click', () => {
+                        loadQuestions(subject);
+                        showSection('questions-section');
+                    });
+                    subjectCardsContainer.appendChild(card);
+                });
+            }
+
+            function loadQuestions(subjectName, searchTerm = '') {
+                subjectTitle.textContent = `${subjectName} Past Questions`;
+                questionsContainer.innerHTML = '';
+
+                let filteredQuestions = questionsData[subjectName] || [];
+
+                // Apply search filter
+                if (searchTerm) {
+                    const lowerCaseSearchTerm = searchTerm.toLowerCase();
+                    filteredQuestions = filteredQuestions.filter(q =>
+                        q.question.toLowerCase().includes(lowerCaseSearchTerm) ||
+                        q.answer.toLowerCase().includes(lowerCaseSearchTerm) ||
+                        (q.explanation && q.explanation.toLowerCase().includes(lowerCaseSearchTerm))
+                    );
+                }
+
+                if (filteredQuestions.length === 0) {
+                    questionsContainer.innerHTML = '<p>No questions matching your criteria available for this subject yet.</p>';
+                } else {
+                    filteredQuestions.forEach(item => {
+                        const questionDiv = document.createElement('div');
+                        questionDiv.className = 'question';
+                        questionDiv.innerHTML = `
+                            <h3 class="font-bold">${item.question}</h3>
+                            <div class="answer">
+                                <p><strong>Answer:</strong> ${item.answer}</p>
+                                <p><strong>Explanation:</strong> ${item.explanation || 'No detailed explanation available.'}</p>
+                            </div>
+                        `;
+                        questionDiv.querySelector('h3').addEventListener('click', (event) => {
+                            const answer = questionDiv.querySelector('.answer');
+                            const heading = event.currentTarget;
+                            answer.classList.toggle('active');
+                            heading.classList.toggle('expanded');
+                        });
+                        questionsContainer.appendChild(questionDiv);
+                    });
+                }
+            }
+
+            backToSubjectsButton.addEventListener('click', () => {
+                showSection('subjects-page');
+            });
+
+            // Search and Filter Event Listeners
+            questionSearchInput.addEventListener('input', () => {
+                const selectedSubject = filterSubjectSelect.value;
+                const searchTerm = questionSearchInput.value.trim();
+                if (selectedSubject) {
+                    loadQuestions(selectedSubject, searchTerm);
+                } else {
+                    // If 'All Subjects' is chosen, we cannot load all questions for display easily here
+                    if (searchTerm) {
+                        showMessageBox("Please select a specific subject to search within its past questions.");
+                        questionSearchInput.value = ''; // Clear search for 'All Subjects' view
+                    } else {
+                        renderSubjectCards();
+                    }
+                }
+            });
+
+            filterSubjectSelect.addEventListener('change', () => {
+                const selectedSubject = filterSubjectSelect.value;
+                const searchTerm = questionSearchInput.value.trim();
+                if (selectedSubject) {
+                    loadQuestions(selectedSubject, searchTerm);
+                    showSection('questions-section');
+                } else {
+                    renderSubjectCards();
+                    showSection('subjects-page');
+                }
+            });
+
+
+            // --- Upload/Download Section Logic (Firebase-enabled with local fallback) ---
+            const uploadForm = document.getElementById('upload-form');
+            const downloadFilesContainer = document.getElementById('download-files-container');
+            const signOutButton = document.getElementById('signout-button');
+            const authUserLabel = document.getElementById('auth-user-label');
+
+            const uploadedFiles = JSON.parse(localStorage.getItem('uploadedFiles')) || [];
+            const useFirebase = !!window.firebaseBackend;
+
+            async function renderUploadedFiles() {
+                downloadFilesContainer.innerHTML = '';
+                try {
+                    if (useFirebase) {
+                        const rows = await window.firebaseBackend.listUploadedFiles(100);
+                        if (!rows || rows.length === 0) {
+                            downloadFilesContainer.innerHTML = '<p>No files uploaded yet. Check back soon!</p>';
+                            return;
+                        }
+                        rows.forEach((file) => {
+                            const fileItem = document.createElement('div');
+                            fileItem.className = 'file-item';
+
+                            const span = document.createElement('span');
+                            span.textContent = `${file.subject} - ${file.year} - ${file.fileName}`;
+
+                            const link = document.createElement('a');
+                            const href = file.downloadUrl || file.downloadLink || '#';
+                            link.href = href;
+                            link.download = file.fileName;
+                            link.target = '_blank';
+                            link.rel = 'noopener noreferrer';
+                            link.className = 'download-link';
+                            link.textContent = 'Download';
+
+                            // Admin-only controls: edit/delete (CRUD)
+                            const controls = document.createElement('div');
+                            const isSignedIn = !!window.currentUser;
+                            if (isSignedIn) {
+                                // Role-based admin controls: allow delete to admins or owner
+                                const delBtn = document.createElement('button');
+                                delBtn.className = 'back-button';
+                                delBtn.textContent = 'Delete';
+                                delBtn.addEventListener('click', async () => {
+                                    try {
+                                        // Check claims and ownership
+                                        let canDelete = false;
+                                        try {
+                                            const claims = await window.firebaseBackend.getUserClaims(window.currentUser);
+                                            if (claims && claims.admin === true) canDelete = true;
+                                        } catch (e) {}
+                                        if (!canDelete && file.uploaderUid && window.currentUser && file.uploaderUid === window.currentUser.uid) {
+                                            canDelete = true;
+                                        }
+                                        if (!canDelete) {
+                                            showMessageBox('You do not have permission to delete this file.');
+                                            return;
+                                        }
+                                        // Delete storage object first if available
+                                        if (file.storagePath) {
+                                            await window.firebaseBackend.deleteFileFromStorage(file.storagePath);
+                                        }
+                                        if (file.id) await window.firebaseBackend.db.collection('uploadedFiles').doc(file.id).delete();
+                                        downloadFilesContainer.removeChild(fileItem);
+                                    } catch (err) {
+                                        console.error('Delete failed:', err);
+                                        showMessageBox('Delete failed.');
+                                    }
+                                });
+
+                                controls.appendChild(delBtn);
+                            }
+
+                            fileItem.appendChild(span);
+                            fileItem.appendChild(link);
+                            if (controls.childNodes.length) fileItem.appendChild(controls);
+                            downloadFilesContainer.appendChild(fileItem);
+                        });
+                        return;
+                    }
+                    // Local fallback
+                if (uploadedFiles.length === 0) {
+                    downloadFilesContainer.innerHTML = '<p>No files uploaded yet. Check back soon!</p>';
+                    return;
+                }
+                    uploadedFiles.forEach((file) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+
+                        const span = document.createElement('span');
+                        span.textContent = `${file.subject} - ${file.year} - ${file.fileName}`;
+
+                        const link = document.createElement('a');
+                        link.href = file.downloadLink;
+                        link.download = file.fileName;
+                        link.className = 'download-link';
+                        link.textContent = 'Download';
+
+                        fileItem.appendChild(span);
+                        fileItem.appendChild(link);
+                    downloadFilesContainer.appendChild(fileItem);
+                });
+                } catch (e) {
+                    console.error('Error rendering files:', e);
+                    downloadFilesContainer.innerHTML = '<p>Could not load files. Please try again.</p>';
+                }
+            }
+
+            uploadForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const selectedSubject = document.getElementById('subject-upload').value;
+                const year = document.getElementById('question-year').value;
+                const fileInput = document.getElementById('file-upload');
+                const file = fileInput.files[0];
+
+                if (!(file && selectedSubject && year)) {
+                    showMessageBox('Please fill in all upload details and select a file.');
+                    return;
+                }
+
+                try {
+                    if (useFirebase) {
+                        // Upload to Firebase Storage then write Firestore metadata
+                        if (!window.currentUser) {
+                            showMessageBox('Please sign in to upload.');
+                            return;
+                        }
+                        const uploaded = await window.firebaseBackend.uploadFileToStorage(file, selectedSubject, year);
+                        await window.firebaseBackend.saveUploadedFileMetadata(
+                            selectedSubject,
+                            year,
+                            uploaded.fileName,
+                            uploaded.downloadUrl,
+                            uploaded.storagePath,
+                            window.currentUser ? window.currentUser.uid : null
+                        );
+                        await renderUploadedFiles();
+                        showMessageBox('File uploaded successfully!');
+                    } else {
+                        // Local fallback
+                        const fileName = file.name;
+                        const downloadLink = URL.createObjectURL(file);
+                    const newFile = {
+                        subject: selectedSubject,
+                        year: year,
+                        fileName: fileName,
+                        downloadLink: downloadLink
+                    };
+                    uploadedFiles.push(newFile);
+                    localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles));
+                    renderUploadedFiles();
+                        showMessageBox('File uploaded successfully! (Local only)');
+                    }
+                    uploadForm.reset();
+                    fileInput.value = '';
+                } catch (err) {
+                    console.error('Upload failed:', err);
+                    showMessageBox('Upload failed. Please try again.');
+                }
+            });
+
+            // Auth state display and signout
+            window.currentUser = null;
+            if (useFirebase) {
+                window.firebaseBackend.onAuthChanged((user) => {
+                    window.currentUser = user || null;
+                    if (user) {
+                        authUserLabel.textContent = `Signed in as ${user.email}`;
+                        signOutButton.classList.remove('hidden');
+                        uploadForm.classList.remove('hidden');
+                } else {
+                        authUserLabel.textContent = 'Not signed in';
+                        signOutButton.classList.add('hidden');
+                        uploadForm.classList.add('hidden');
+                    }
+                });
+                signOutButton.addEventListener('click', async () => {
+                    try {
+                        await window.firebaseBackend.signOut();
+                    } catch (e) {
+                        console.error('Sign out error:', e);
+                    }
+                });
+            }
+
+            // --- Sign Up Form Logic (Simulated) ---
+            const signupForm = document.getElementById('signup-form');
+            const signinForm = document.getElementById('signin-form');
+            const resetPasswordBtn = document.getElementById('reset-password');
+            signupForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('signup-username').value.trim();
+                const email = document.getElementById('signup-email').value.trim();
+                const password = document.getElementById('signup-password').value;
+                const confirmPassword = document.getElementById('signup-confirm-password').value;
+
+                if (password !== confirmPassword) {
+                    showMessageBox('Passwords do not match. Please try again.');
+                    return;
+                }
+
+                if (!(username && email && password)) {
+                    showMessageBox('Please fill in all fields.');
+                    return;
+                }
+
+                if (!window.firebaseBackend) {
+                    showMessageBox('Backend not configured. Please add Firebase config.');
+                    return;
+                }
+
+                try {
+                    const user = await window.firebaseBackend.signUpWithEmail(email, password);
+                    // Optionally store user profile
+                    await window.firebaseBackend.db.collection('users').doc(user.uid).set({
+                        username,
+                        email,
+                        createdAt: new Date().toISOString(),
+                    });
+                    showMessageBox(`Welcome, ${username}! Your account has been created.`);
+                    signupForm.reset();
+                } catch (err) {
+                    console.error('Signup failed:', err);
+                    showMessageBox(err.message || 'Sign up failed. Please try again.');
+                }
+            });
+
+            if (signinForm) {
+                signinForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('signin-email').value.trim();
+                    const password = document.getElementById('signin-password').value;
+                    if (!(email && password)) {
+                        showMessageBox('Please enter email and password.');
+                        return;
+                    }
+                    if (!window.firebaseBackend) {
+                        showMessageBox('Backend not configured. Please add Firebase config.');
+                        return;
+                    }
+                    try {
+                        await window.firebaseBackend.signInWithEmail(email, password);
+                        showMessageBox('Signed in successfully.');
+                        signinForm.reset();
+                    } catch (err) {
+                        console.error('Sign in failed:', err);
+                        showMessageBox(err.message || 'Sign in failed.');
+                    }
+                });
+            }
+
+            if (resetPasswordBtn) {
+                resetPasswordBtn.addEventListener('click', async () => {
+                    const email = prompt('Enter your account email to receive a reset link:');
+                    if (!email) return;
+                    if (!window.firebaseBackend) {
+                        showMessageBox('Backend not configured. Please add Firebase config.');
+                        return;
+                    }
+                    try {
+                        await window.firebaseBackend.sendPasswordResetEmail(email);
+                        showMessageBox('Password reset email sent (if account exists).');
+                    } catch (err) {
+                        console.error('Reset password error:', err);
+                        showMessageBox(err.message || 'Could not send reset email.');
+                    }
+                });
+            }
+
+            // --- Contact Us Form Logic (Firestore CRUD: Create + list display) ---
+            const contactForm = document.getElementById('contact-form');
+            const loadWeatherBtn = document.getElementById('load-weather');
+            const weatherOut = document.getElementById('weather-output');
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('contact-name').value;
+                const email = document.getElementById('contact-email').value;
+                const message = document.getElementById('contact-message').value;
+
+                if (!(name && email && message)) {
+                    showMessageBox('Please fill in all contact details.');
+                    return;
+                }
+
+                if (!window.firebaseBackend) {
+                    showMessageBox(`Thank you, ${name}! Your message has been received. (Local only)`);
+                    contactForm.reset();
+                    return;
+                }
+
+                window.firebaseBackend.db.collection('messages').add({
+                    name,
+                    email,
+                    message,
+                    createdAt: new Date().toISOString(),
+                    status: 'new'
+                }).then(() => {
+                    showMessageBox(`Thank you, ${name}! Your message has been sent.`);
+                    contactForm.reset();
+                }).catch((err) => {
+                    console.error('Message save failed:', err);
+                    showMessageBox('Could not send message. Please try again later.');
+                });
+            });
+
+            // Third-party API: Open-Meteo (no key required)
+            async function fetchAccraWeather() {
+                // Accra approx coords: 5.6037 N, -0.1870 E
+                const url = 'https://api.open-meteo.com/v1/forecast?latitude=5.6037&longitude=-0.1870&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Africa%2FAccra';
+                try {
+                    weatherOut.textContent = 'Loading weather...';
+                    const res = await fetch(url);
+                    const json = await res.json();
+                    const cur = json.current || {};
+                    const lines = [];
+                    if (cur.temperature_2m != null) lines.push(`Temp: ${cur.temperature_2m}°C`);
+                    if (cur.relative_humidity_2m != null) lines.push(`Humidity: ${cur.relative_humidity_2m}%`);
+                    if (cur.wind_speed_10m != null) lines.push(`Wind: ${cur.wind_speed_10m} m/s`);
+                    weatherOut.textContent = lines.length ? lines.join(' | ') : 'No current weather data.';
+                } catch (e) {
+                    console.error('Weather fetch failed:', e);
+                    weatherOut.textContent = 'Unable to load weather right now.';
+                }
+            }
+            loadWeatherBtn.addEventListener('click', fetchAccraWeather);
+
+            // --- AI Assistant Chat Logic (Enhanced local intent + retrieval) ---
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const chatInputForm = document.getElementById('chat-input-form');
+
+            // Helpers for AI assistant
+            function normalize(text) {
+                return (text || '').toLowerCase();
+            }
+
+            function detectSubjectFromMessage(messageLower) {
+                const matched = subjects.find(subj => messageLower.includes(subj.toLowerCase()));
+                return matched || '';
+            }
+
+            function scoreTextMatch(haystack, needle) {
+                if (!haystack || !needle) return 0;
+                const hl = haystack.toLowerCase();
+                const nl = needle.toLowerCase();
+                if (!nl.trim()) return 0;
+                let score = 0;
+                if (hl.includes(nl)) score += 3;
+                // Bonus for word overlaps
+                const words = nl.split(/\s+/).filter(Boolean);
+                for (const w of words) {
+                    if (w.length > 3 && hl.includes(w)) score += 1;
+                }
+                return score;
+            }
+
+            function searchQuestionsInSubject(subjectName, term, maxResults = 3) {
+                const items = questionsData[subjectName] || [];
+                if (!term) return items.slice(0, Math.min(maxResults, items.length)).map(x => ({ subject: subjectName, item: x, score: 1 }));
+                const scored = items.map(item => {
+                    const qScore = scoreTextMatch(item.question, term);
+                    const aScore = scoreTextMatch(item.answer, term);
+                    const eScore = scoreTextMatch(item.explanation, term);
+                    return { subject: subjectName, item, score: qScore + aScore + eScore };
+                }).filter(x => x.score > 0);
+                scored.sort((a, b) => b.score - a.score);
+                return scored.slice(0, maxResults);
+            }
+
+            function searchQuestionsAcrossSubjects(term, maxPerSubject = 2, maxTotal = 5) {
+                const results = [];
+                for (const subj of subjects) {
+                    const top = searchQuestionsInSubject(subj, term, maxPerSubject);
+                    for (const t of top) results.push(t);
+                }
+                results.sort((a, b) => b.score - a.score);
+                return results.slice(0, maxTotal);
+            }
+
+            function buildQAResponse(matches) {
+                if (!matches || matches.length === 0) {
+                    return "I couldn't find a direct match in the past questions. Try mentioning a subject or a keyword.";
+                }
+                const lines = [];
+                lines.push("Here are relevant items from the past questions:");
+                matches.forEach((m, idx) => {
+                    lines.push(`${idx + 1}. [${m.subject}] ${m.item.question}`);
+                    lines.push(`   Answer: ${m.item.answer}`);
+                    if (m.item.explanation) lines.push(`   Explanation: ${m.item.explanation}`);
+                });
+                lines.push("You can ask for more or specify a subject to refine.");
+                return lines.join('\n');
+            }
+
+            function processAIMessage(message) {
+                const lower = normalize(message);
+                const subject = detectSubjectFromMessage(lower);
+
+                // Quick intents
+                if (lower.includes('study tips') || lower.includes('how to study')) {
+                    return {
+                        message: 'Study tips: Create a realistic timetable, practice past questions regularly, review mistakes, take short breaks, teach someone else, and sleep well before exams.'
+                    };
+                }
+
+                if ((lower.includes('start quiz') || lower.includes('quiz me')) && subject) {
+                    // Defer starting quiz until after other code runs
+                    setTimeout(() => {
+                        const quizSelect = document.getElementById('quiz-subject-select');
+                        const startBtn = document.getElementById('start-quiz-button');
+                        if (quizSelect && startBtn) {
+                            quizSelect.value = subject;
+                            showSection('practice-quiz-page');
+                            startBtn.click();
+                        }
+                    }, 0);
+                    return { message: `Starting a 5-question quiz for ${subject}... Good luck!` };
+                }
+
+                if ((lower.includes('show') || lower.includes('open') || lower.includes('see')) && subject && (lower.includes('question') || lower.includes('past'))) {
+                    setTimeout(() => {
+                        const filterSelect = document.getElementById('filter-subject');
+                        if (filterSelect) {
+                            filterSelect.value = subject;
+                            loadQuestions(subject);
+                            showSection('questions-section');
+                        }
+                    }, 0);
+                    return { message: `Opening past questions for ${subject}.` };
+                }
+
+                // Direct retrieval: with subject + keyword
+                if (subject) {
+                    const cleaned = lower.replace(subject.toLowerCase(), '').trim();
+                    const term = cleaned || '';
+                    const matches = searchQuestionsInSubject(subject, term, 3);
+                    return { message: buildQAResponse(matches) };
+                }
+
+                // General retrieval across subjects
+                if (lower.length >= 3) {
+                    const matches = searchQuestionsAcrossSubjects(lower, 1, 5);
+                    if (matches.length > 0) return { message: buildQAResponse(matches) };
+                }
+
+                // Greetings and WAEC general
+                if (lower.includes('waec') || lower.includes('exam')) {
+                    return { message: 'WAEC prep: Focus on concepts, practice past questions, and simulate timed quizzes. Which subject are you studying?' };
+                }
+                if (lower.includes('hello') || lower.includes('hi')) {
+                    return { message: 'Hello! Ask for past questions, study tips, or say “start quiz in Mathematics”.' };
+                }
+
+                return { message: "That's interesting! Mention a subject (e.g., Mathematics) or a topic so I can search past questions for you." };
+            }
+
+            async function sendChatMessage(message) {
+                const userMsgDiv = document.createElement('div');
+                userMsgDiv.className = 'chat-message user-message';
+                userMsgDiv.textContent = message;
+                chatMessages.appendChild(userMsgDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                const typingIndicator = document.createElement('div');
+                typingIndicator.className = 'chat-message ai-message';
+                typingIndicator.textContent = 'AI is thinking...';
+                chatMessages.appendChild(typingIndicator);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                let aiResponseText = "I'm sorry, I don't have enough information to answer that right now. Please try asking about WAEC subjects or study tips!";
+
+                try {
+                    // --- Gemini API Call Structure (as per instructions) ---
+                    // This is commented out to prevent direct external API calls in this environment.
+                    // If running externally with API access, uncomment and ensure your API key is set.
+                    /*
+                    let chatHistory = [];
+                    chatHistory.push({ role: "user", parts: [{ text: message }] });
+                    const payload = { contents: chatHistory };
+                    const apiKey = ""; // Leave as-is for Canvas runtime API key injection
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                    const response = await fetch(apiUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                    const result = await response.json();
+                    if (result.candidates && result.candidates.length > 0 &&
+                        result.candidates[0].content && result.candidates[0].content.parts &&
+                        result.candidates[0].content.parts.length > 0) {
+                      aiResponseText = result.candidates[0].content.parts[0].text;
+                    } else {
+                      console.error("Unexpected API response structure:", result);
+                    }
+                    */
+
+                    // Processing via local intent + retrieval
+                    await new Promise(resolve => setTimeout(resolve, 600)); // small typing delay
+                    const proc = processAIMessage(message);
+                    aiResponseText = proc.message || aiResponseText;
+
+                } catch (error) {
+                    console.error("Error calling AI API or during simulation:", error);
+                    aiResponseText = "I'm having trouble connecting right now. Please try again later. (Error: " + error.message + ")";
+                } finally {
+                    if (typingIndicator.parentNode) {
+                        chatMessages.removeChild(typingIndicator);
+                    }
+                    const aiMsgDiv = document.createElement('div');
+                    aiMsgDiv.className = 'chat-message ai-message';
+                    aiMsgDiv.textContent = aiResponseText;
+                    chatMessages.appendChild(aiMsgDiv);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+
+            chatInputForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const message = chatInput.value.trim();
+                if (message) {
+                    sendChatMessage(message);
+                    chatInput.value = '';
+                }
+            });
+
+            // --- Timed Practice Quiz Logic ---
+            const quizSubjectSelect = document.getElementById('quiz-subject-select');
+            const startQuizButton = document.getElementById('start-quiz-button');
+            const quizArea = document.getElementById('quiz-area');
+            const currentQuizQuestionDisplay = document.getElementById('current-quiz-question');
+            const submitAnswerButton = document.getElementById('submit-answer-button');
+            const quizResults = document.getElementById('quiz-results');
+            const finalScoreSpan = document.getElementById('final-score');
+            const totalQuestionsSpan = document.getElementById('total-questions');
+            const retakeQuizButton = document.getElementById('retake-quiz-button');
+            const viewPerformanceButton = document.getElementById('view-performance-button');
+            const timerDisplay = document.getElementById('timer');
+
+            let currentQuiz = [];
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let timeLeft = 0;
+            let timerInterval;
+            const QUIZ_DURATION_SECONDS = 300; // 5 minutes for the quiz
+
+            startQuizButton.addEventListener('click', () => {
+                const selectedSubject = quizSubjectSelect.value;
+                if (!selectedSubject) {
+                    showMessageBox('Please select a subject to start the quiz.');
+                    return;
+                }
+                const availableQuestions = questionsData[selectedSubject] || [];
+                if (availableQuestions.length === 0 || availableQuestions.filter(q => q.options && q.correctAnswer).length < 1) {
+                    showMessageBox(`No multiple-choice quiz questions available for ${selectedSubject}.`);
+                    return;
+                }
+                // Filter questions to only include those with options and a correct answer
+                const quizReadyQuestions = availableQuestions.filter(q => q.options && q.correctAnswer);
+
+                // Shuffle questions and take a subset (e.g., 5 questions), ensuring they have options
+                currentQuiz = quizReadyQuestions.sort(() => 0.5 - Math.random()).slice(0, 5);
+                if (currentQuiz.length === 0) {
+                    showMessageBox(`Not enough suitable questions for a quiz in ${selectedSubject}.`);
+                    return;
+                }
+
+                currentQuestionIndex = 0;
+                score = 0;
+                timeLeft = QUIZ_DURATION_SECONDS;
+                quizResults.classList.add('hidden');
+                quizArea.classList.remove('hidden');
+                startQuizButton.classList.add('hidden');
+                quizSubjectSelect.setAttribute('disabled', 'true');
+
+                startTimer();
+                displayQuizQuestion();
+            });
+
+            function startTimer() {
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    timerDisplay.textContent = `Time Left: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        endQuiz();
+                        showMessageBox("Time's up! Quiz ended.");
+                    }
+                }, 1000);
+            }
+
+            function displayQuizQuestion() {
+                if (currentQuestionIndex < currentQuiz.length) {
+                    const questionItem = currentQuiz[currentQuestionIndex];
+                    let optionsHtml = questionItem.options.map((option, index) => `
+                        <div class="quiz-option">
+                            <input type="radio" id="option${index}" name="quiz-option" value="${option}">
+                            <label for="option${index}">${option}</label>
+                        </div>
+                    `).join('');
+
+                    currentQuizQuestionDisplay.innerHTML = `
+                        <h3>${currentQuestionIndex + 1}. ${questionItem.question}</h3>
+                        <div class="quiz-options">${optionsHtml}</div>
+                    `;
+                    submitAnswerButton.classList.remove('hidden');
+                } else {
+                    endQuiz();
+                }
+            }
+
+            submitAnswerButton.addEventListener('click', () => {
+                const selectedOption = document.querySelector('input[name="quiz-option"]:checked');
+                if (!selectedOption) {
+                    showMessageBox('Please select an answer before submitting.');
+                    return;
+                }
+
+                const questionItem = currentQuiz[currentQuestionIndex];
+                if (selectedOption.value === questionItem.correctAnswer) {
+                    score++;
+                }
+
+                currentQuestionIndex++;
+                if (currentQuestionIndex < currentQuiz.length) {
+                    displayQuizQuestion();
+                } else {
+                    endQuiz();
+                }
+            });
+
+            function endQuiz() {
+                clearInterval(timerInterval);
+                quizArea.classList.add('hidden');
+                quizResults.classList.remove('hidden');
+                finalScoreSpan.textContent = score;
+                totalQuestionsSpan.textContent = currentQuiz.length;
+                startQuizButton.classList.remove('hidden');
+                quizSubjectSelect.removeAttribute('disabled');
+
+                recordQuizPerformance(quizSubjectSelect.value, score, currentQuiz.length);
+                renderPerformanceDashboard();
+            }
+
+            retakeQuizButton.addEventListener('click', () => {
+                quizResults.classList.add('hidden');
+                quizArea.classList.add('hidden');
+                startQuizButton.classList.remove('hidden');
+                quizSubjectSelect.removeAttribute('disabled');
+                timerDisplay.textContent = `Time Left: ${Math.floor(QUIZ_DURATION_SECONDS / 60).toString().padStart(2, '0')}:00`;
+            });
+
+            viewPerformanceButton.addEventListener('click', () => {
+                showSection('performance-page');
+                renderPerformanceDashboard();
+            });
+
+            // --- Performance Tracking Logic ---
+            let performanceHistory = [];
+
+            async function recordQuizPerformance(subject, score, total) {
+                const percentage = total > 0 ? (score / total) * 100 : 0;
+                const date = new Date().toLocaleString();
+                const entry = { subject, score, total, percentage: percentage.toFixed(2), date };
+                performanceHistory.push(entry);
+                try {
+                    if (useFirebase && window.currentUser) {
+                        await window.firebaseBackend.db
+                            .collection('users')
+                            .doc(window.currentUser.uid)
+                            .collection('performances')
+                            .add(entry);
+                    } else {
+                        const local = JSON.parse(localStorage.getItem('quizPerformance') || '[]');
+                        local.push(entry);
+                        localStorage.setItem('quizPerformance', JSON.stringify(local));
+                    }
+                } catch (e) {
+                    console.error('Failed to save performance:', e);
+                }
+            }
+
+            async function renderPerformanceDashboard() {
+                const totalQuizzesStat = document.getElementById('total-quizzes-stat');
+                const averageScoreStat = document.getElementById('average-score-stat');
+                const quizHistoryList = document.getElementById('quiz-history-list');
+
+                try {
+                    let entries = [];
+                    if (useFirebase && window.currentUser) {
+                        const snap = await window.firebaseBackend.db
+                            .collection('users')
+                            .doc(window.currentUser.uid)
+                            .collection('performances')
+                            .orderBy('date', 'desc')
+                            .limit(50)
+                            .get();
+                        entries = snap.docs.map(d => d.data());
+                } else {
+                        entries = JSON.parse(localStorage.getItem('quizPerformance') || '[]').reverse();
+                    }
+
+                    performanceHistory = entries;
+                    totalQuizzesStat.textContent = entries.length;
+
+                    const totalPercentage = entries.reduce((sum, entry) => sum + parseFloat(entry.percentage || 0), 0);
+                    averageScoreStat.textContent = entries.length ? `${(totalPercentage / entries.length).toFixed(2)}%` : '0%';
+
+                quizHistoryList.innerHTML = '';
+                    if (entries.length === 0) {
+                    quizHistoryList.innerHTML = '<li>No quizzes completed yet. Start a practice quiz!</li>';
+                } else {
+                        entries.forEach(entry => {
+                        const listItem = document.createElement('li');
+                        listItem.textContent = `${entry.date} - ${entry.subject}: ${entry.score}/${entry.total} (${entry.percentage}%)`;
+                        quizHistoryList.appendChild(listItem);
+                    });
+                    }
+                } catch (e) {
+                    console.error('Failed to load performance:', e);
+                }
+            }
+
+
+            // --- Initializations ---
+            populateSubjectFilters();
+            renderSubjectCards();
+            renderUploadedFiles();
+            renderPerformanceDashboard();
+            showSection('subjects-page');
+        });
+    </script>
+</body>
+</html>
